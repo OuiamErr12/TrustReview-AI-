@@ -1,0 +1,30 @@
+# Collecte Prometheus toutes les 15 s (§ 8.2). Les tableaux de bord Grafana arrivent en phase 9.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: kafka
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  - job_name: blackbox-http
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets:
+          - http://kafka-connect:8083/
+          - http://spark-master:8080/
+          - http://mlflow:5000/health
+          - http://airflow:8080/health
+          - http://superset:8088/health
+    relabel_configs: &blackbox_relabel
+      - { source_labels: [__address__], target_label: __param_target }
+      - { source_labels: [__param_target], target_label: instance }
+      - { target_label: __address__, replacement: blackbox-exporter:9115 }
+
+  - job_name: blackbox-tcp
+    metrics_path: /probe
+    params: { module: [tcp_connect] }
+    static_configs:
+      - targets: ["postgres:5432", "kafka:29092", "hive-metastore:9083", "spark-thrift:10000"]
+    relabel_configs: *blackbox_relabel
