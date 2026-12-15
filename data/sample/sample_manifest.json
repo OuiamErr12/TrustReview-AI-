@@ -1,0 +1,22 @@
+{
+  "Pet_Supplies": {
+    "reviews": 2001,
+    "replay": 298,
+    "meta": 2029
+  },
+  "Sports_and_Outdoors": {
+    "reviews": 1999,
+    "replay": 300,
+    "meta": 2187
+  },
+  "Toys_and_Games": {
+    "reviews": 2000,
+    "replay": 300,
+    "meta": 2192
+  },
+  "fake_reviews": 3111,
+  "erased_users_removed": {
+    "amazon/reviews/Sports_and_Outdoors": 1,
+    "replay/amazon/Pet_Supplies": 2
+  }
+}
