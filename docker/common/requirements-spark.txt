@@ -1,0 +1,10 @@
+# Bibliothèques Python des jobs Spark (image Spark et driver lancé depuis Airflow).
+# Versions figées après la première construction (voir docs/mesures.md).
+# delta-spark est installé à part, sans dépendances, car PySpark vient de la distribution Spark.
+great_expectations==1.25.0
+mlflow==2.22.5
+pandas==2.2.3
+pyarrow==18.1.0
+numpy<2
+psycopg2-binary==2.9.13
+pytest>=8,<9
