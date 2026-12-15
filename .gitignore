@@ -1,0 +1,44 @@
+# Secrets
+.env
+*.pem
+*.key
+
+# Données téléchargées (seul l'échantillon data/sample est versionné)
+data/*
+!data/sample/
+!data/sample/**
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sorties locales Spark / MLflow / Great Expectations
+spark-warehouse/
+metastore_db/
+derby.log
+mlruns/
+mlartifacts/
+quality/gx/uncommitted/
+quality/gx/great_expectations.yml.bak
+
+# Résultats d'entraînement locaux (les métriques de référence sont dans MLflow et docs/mesures.md)
+src/ml/last_results.json
+
+# Journaux d'exécution
+*.log
+
+# Éditeurs, système et fichiers temporaires
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
+*.swp
+*.bak
+*~
+~$*
