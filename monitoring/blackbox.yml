@@ -1,0 +1,8 @@
+# Modules de sonde de blackbox-exporter : HTTP (réponse 2xx) et TCP (port ouvert).
+modules:
+  http_2xx:
+    prober: http
+    timeout: 5s
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
