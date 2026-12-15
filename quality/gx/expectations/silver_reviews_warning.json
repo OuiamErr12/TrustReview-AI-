@@ -1,0 +1,58 @@
+{
+  "expectations": [
+    {
+      "id": "50a01b9a-a2b0-48e4-bf24-7bcd59399bd0",
+      "kwargs": {
+        "column": "text_clean",
+        "max_value": 20000,
+        "min_value": 1
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_value_lengths_to_be_between"
+    },
+    {
+      "id": "46a945c2-9e0a-4ffa-8e55-d30722ba3078",
+      "kwargs": {
+        "column": "source_system",
+        "value_set": [
+          "amazon",
+          "shop"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "6626b951-bcb4-4e4a-802f-a44a9105f7d8",
+      "kwargs": {
+        "column": "category",
+        "value_set": [
+          "Pet_Supplies",
+          "Toys_and_Games",
+          "Sports_and_Outdoors"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "6737545c-a53c-43af-b487-a790a11417d7",
+      "kwargs": {
+        "min_value": 939896
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_table_row_count_to_be_between"
+    }
+  ],
+  "id": "57e250c7-44f5-43f4-8510-88b563ed4b5d",
+  "meta": {
+    "great_expectations_version": "1.25.0",
+    "level": "warning"
+  },
+  "name": "silver_reviews_warning",
+  "notes": null
+}

@@ -1,0 +1,88 @@
+{
+  "expectations": [
+    {
+      "id": "c820b2a9-2253-4ec6-9783-e81360155114",
+      "kwargs": {
+        "column": "review_id"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "9646cebf-328d-4925-8e57-cd50c11f596d",
+      "kwargs": {
+        "column": "text_clean"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "3d771b3d-08d1-4fb9-b5b7-2aa6183f355e",
+      "kwargs": {
+        "column": "rating"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "a55ec59a-a676-4cbf-8fa4-f2fb9387facc",
+      "kwargs": {
+        "column": "review_ts"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "aab402b9-9f10-4332-ad2a-a1b7d31976b7",
+      "kwargs": {
+        "column": "review_id"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_unique"
+    },
+    {
+      "id": "190a0acd-aebf-46e3-8da2-01534c322215",
+      "kwargs": {
+        "column": "rating",
+        "max_value": 5.0,
+        "min_value": 1.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "1cf6a569-00ad-4bc7-9d19-919b90147822",
+      "kwargs": {
+        "column": "review_ts",
+        "max_value": "2100-01-01T00:00:00",
+        "min_value": "1995-01-01T00:00:00"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "c22a458b-81c0-4656-b88e-ae9a3de0b970",
+      "kwargs": {
+        "column": "user_pseudo_id",
+        "regex": "^[0-9a-f]{64}$"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_match_regex"
+    }
+  ],
+  "id": "807df671-a1bd-4af9-99b5-b10643c8e9c6",
+  "meta": {
+    "great_expectations_version": "1.25.0",
+    "level": "critical"
+  },
+  "name": "silver_reviews_critical",
+  "notes": null
+}

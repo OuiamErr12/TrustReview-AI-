@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "a1a21c00-c789-471e-a847-5a1223a6f431",
+      "name": "silver_labelled_reviews"
+    },
+    "batch_definition": {
+      "id": "ccceef94-0df1-4096-a9a9-0508502190cf",
+      "name": "whole"
+    },
+    "datasource": {
+      "id": "9b9200bc-9ce5-45cd-989e-21eed5557268",
+      "name": "silver"
+    }
+  },
+  "id": "2ec60fed-5ea8-403a-8d38-6297605fbf4d",
+  "name": "silver_labelled_reviews_critical_vd",
+  "suite": {
+    "id": "4a4d1697-8a2d-4e93-b68e-2dd9b6329040",
+    "name": "silver_labelled_reviews_critical"
+  }
+}

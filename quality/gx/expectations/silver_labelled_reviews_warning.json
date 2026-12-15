@@ -1,0 +1,52 @@
+{
+  "expectations": [
+    {
+      "id": "690f58a4-1ef6-411a-a5e3-618d6c26302a",
+      "kwargs": {
+        "column": "category",
+        "value_set": [
+          "Kindle_Store",
+          "Books",
+          "Pet_Supplies",
+          "Home_and_Kitchen",
+          "Electronics",
+          "Sports_and_Outdoors",
+          "Tools_and_Home_Improvement",
+          "Clothing_Shoes_and_Jewelry",
+          "Toys_and_Games",
+          "Movies_and_TV"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "d2329a92-7632-4541-a9ac-cfde83bc1a9c",
+      "kwargs": {
+        "column": "text_clean",
+        "max_value": 20000,
+        "min_value": 1
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_value_lengths_to_be_between"
+    },
+    {
+      "id": "9d3fbe4b-e044-4d1d-a6fb-ef2c3562daa6",
+      "kwargs": {
+        "min_value": 40420
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_table_row_count_to_be_between"
+    }
+  ],
+  "id": "e9c08daf-8531-4b85-927f-67b378436975",
+  "meta": {
+    "great_expectations_version": "1.25.0",
+    "level": "warning"
+  },
+  "name": "silver_labelled_reviews_warning",
+  "notes": null
+}
