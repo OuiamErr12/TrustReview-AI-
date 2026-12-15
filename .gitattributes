@@ -1,0 +1,8 @@
+# Scripts exécutés dans des conteneurs Linux : fins de ligne LF obligatoires, même sous Windows.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.conf text eol=lf
+*.yml  text eol=lf
+*.xml  text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
