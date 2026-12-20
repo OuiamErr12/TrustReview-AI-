@@ -177,7 +177,8 @@ services:
   spark-streaming:
     <<: *spark
     hostname: spark-streaming
-    command: ["spark-submit", "--conf", "spark.cores.max=2", "--name", "trustreview-stream-reviews",
+    command: ["spark-submit", "--conf", "spark.cores.max=1", "--conf", "spark.executor.memory=640m",
+              "--name", "trustreview-stream-reviews",
               "/opt/trustreview/jobs/stream_reviews.py"]
     ports: ["127.0.0.1:4040:4040"]
     depends_on:
