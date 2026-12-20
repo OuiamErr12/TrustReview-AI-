@@ -115,17 +115,17 @@ smoke:
 roles:
 	bash scripts/apply_roles.sh
 
+check-roles:
+	$(COMPOSE) exec -T spark-master python3 /opt/tests/checks/roles_check.py
+
 metadata:
 	$(COMPOSE) exec -T spark-master python3 /opt/governance/catalog.py
 
 superset-init:
 	python3 scripts/bootstrap_superset.py
 
-check-roles:
-	$(COMPOSE) exec -T spark-master python3 /opt/tests/checks/roles_check.py
-
 e2e:
-	@echo "make e2e : disponible en phase 11 (scenario de bout en bout)." && exit 1
+	python3 scripts/e2e.py
 
 ps:
 	$(COMPOSE) $(ALL_PROFILES) ps
