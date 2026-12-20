@@ -1,0 +1,26 @@
+
+digraph acces {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.45", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=LR;
+        subgraph cluster_users {
+          label="Comptes"; color="#D5DEE3"; style="rounded";
+          deb [label="debezium"];
+          mod [label="moderator"];
+          gro [label="grafana_ro"];
+          spark [label="jobs Spark"];
+          ss [label="Superset"];
+        }
+        shop [label="PostgreSQL shop", fillcolor="#E8EEF5", color="#3D5A80"];
+        ops [label="PostgreSQL ops"];
+        bronze [label="Bronze / Silver", fillcolor="#F4E8D4", color="#A67C52"];
+        gold [label="Gold", fillcolor="#E7F6F3"];
+        deb -> shop [label="SELECT + REPLICATION"];
+        mod -> shop [label="file + décisions"];
+        gro -> ops [label="SELECT seulement"];
+        spark -> bronze; spark -> gold;
+        ss -> gold [label="Thrift, lecture"];
+        
+}
