@@ -218,13 +218,17 @@ services:
   spark-thrift:
     <<: *spark
     hostname: spark-thrift
+    environment:
+      SPARK_DAEMON_MEMORY: 1g
     command: ["spark-submit", "--class", "org.apache.spark.sql.hive.thriftserver.HiveThriftServer2",
-              "--name", "trustreview-thrift", "--conf", "spark.cores.max=1",
+              "--name", "trustreview-thrift", "--driver-memory", "512m", "--conf", "spark.driver.memory=512m",
+              "--conf", "spark.cores.max=1", "--conf", "spark.executor.memory=512m",
               "--conf", "spark.ui.port=4041", "spark-internal"]
     ports: ["127.0.0.1:${THRIFT_HOST_PORT:-10000}:10000", "127.0.0.1:4041:4041"]
     depends_on:
       hive-metastore: { condition: service_healthy }
       spark-worker: { condition: service_healthy }
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/10000'"]
       interval: 15s
