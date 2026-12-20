@@ -1,0 +1,54 @@
+
+digraph architecture {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.55", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=TB;
+        subgraph cluster_src {
+          label="1. Sources"; color="#D5DEE3"; style="rounded";
+          amazon [label="Amazon Reviews 2023\nJSONL.gz"];
+          fake [label="Fake Reviews Dataset\nCSV étiqueté"];
+          gen [label="Générateur Python"];
+          shop [label="PostgreSQL shop\nproduits, avis, décisions", fillcolor="#E8EEF5", color="#3D5A80"];
+          {rank=same; amazon; fake; gen; shop;}
+        }
+        subgraph cluster_speed {
+          label="2. Couche vitesse"; color="#D5DEE3"; style="rounded";
+          dbz [label="Debezium\nKafka Connect"];
+          kafka [label="Kafka\n3 topics, 7 jours"];
+          stream [label="Spark Structured\nStreaming"];
+          {rank=same; dbz; kafka; stream;}
+        }
+        subgraph cluster_lh {
+          label="3. Lakehouse Delta + Hive Metastore"; color="#D5DEE3"; style="rounded";
+          bronze [label="Bronze\nbrut, ajout seul", fillcolor="#F4E8D4", color="#A67C52"];
+          silver [label="Silver\nnettoyé, GX, HMAC", fillcolor="#E8EEF5", color="#3D5A80"];
+          gold [label="Gold\nétoile, cube, scores", fillcolor="#E7F6F3"];
+          {rank=same; bronze; silver; gold;}
+        }
+        subgraph cluster_use {
+          label="4. Restitution, MLOps, supervision"; color="#D5DEE3"; style="rounded";
+          mlflow [label="MLflow\nchampion v1"];
+          thrift [label="Spark Thrift"];
+          superset [label="Superset\ndashboard métier"];
+          ops [label="PostgreSQL ops\nstream_metrics"];
+          grafana [label="Grafana\nsupervision"];
+          airflow [label="Airflow\nbatch", fillcolor="#F4F7F8"];
+          {rank=same; mlflow; thrift; superset; ops; grafana; airflow;}
+        }
+
+        gen -> shop;
+        shop -> dbz -> kafka -> stream -> bronze;
+        amazon -> bronze;
+        fake -> bronze;
+        bronze -> silver -> gold;
+        gold -> mlflow;
+        mlflow -> gold;
+        gold -> thrift -> superset;
+        stream -> ops -> grafana;
+        airflow -> bronze [style=dashed];
+        airflow -> silver [style=dashed];
+        airflow -> gold [style=dashed];
+        
+}
