@@ -113,10 +113,8 @@ Chiffres clés : environ 940 000 avis en Silver et Gold ; champion v1 (régressi
 
 | Membre | Périmètre |
 | --- | --- |
-| **Ouiam** | Phases 1 à 7 : infrastructure Docker, ingestion et CDC, Bronze/Silver/Gold, Great Expectations, streaming, cube, ML et MLflow, droit à l'effacement |
-| **Wiam** | Superset, Grafana (et listener de métriques), DAG Airflow, rôles et accès, catalogue et dictionnaire de données, test de bout en bout, `docs/resultats_ml.md` |
-
-L'énoncé demande un trinôme : la répartition définitive et les fiches de contribution restent à établir.
+| **Membre 1 – Ouiam** | Infrastructure Docker, ingestion et CDC, Bronze/Silver/Gold, Great Expectations, streaming, cube, ML et MLflow, droit à l'effacement |
+| **Membre 2 – Wiam** | Superset, Grafana (et listener de métriques), DAG Airflow, rôles et accès, catalogue, test de bout en bout, `docs/resultats_ml.md` |
 
 ## Arborescence
 
