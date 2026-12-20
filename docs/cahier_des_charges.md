@@ -697,42 +697,38 @@ Ces durées sont des propositions à valider. Un DAG mensuel `trustreview_retent
 - **Analyse d'impact (AIPD)** : recommandée en contexte réel (traitement à grande échelle, évaluation automatisée) ; une version simplifiée figure dans le rapport.
 - **Transparence** : la mention d'information aux auteurs d'avis est hors périmètre technique mais signalée.
 
-## 10. Répartition du trinôme
+## 10. Répartition entre les deux membres
 
-Les trois membres travaillent en parallèle dès la semaine 2, grâce à des contrats d'interface figés en semaine 1 et à des échantillons de données partagés. Chacun porte environ un tiers de la charge et présente sa partie en soutenance.
+Les deux membres travaillent en parallèle dès la semaine 2, grâce à des contrats d'interface figés en semaine 1 et à des échantillons de données partagés. Chacun présente sa partie en soutenance.
 
 | Membre | Périmètre | Livrables techniques |
 | --- | --- | --- |
-| **Membre 1** – Ingestion, Lakehouse, qualité | Kafka, Kafka Connect, Debezium, schéma PostgreSQL `shop`, générateur, Bronze / Silver / Gold (étoile), Delta Lake, Hive Metastore, Great Expectations, job de streaming (lecture Kafka, Bronze, Silver) | `docker-compose.yml` (cœur), `jobs/bronze_*.py`, `jobs/silver_*.py`, `jobs/gold_star.py`, `jobs/stream_reviews.py`, `quality/` (suites GX), `connect/debezium-shop.json` |
-| **Membre 2** – Analytics et ML | Spark SQL, cube, features, pipeline MLlib, évaluation, règles comportementales, fonction de scoring appelée par le streaming | `jobs/gold_features.py`, `ml/train.py`, `ml/evaluate.py`, `ml/score.py`, `sql/cube/*.sql`, carnet d'analyse exploratoire |
-| **Membre 3** – Orchestration, visualisation, gouvernance | Airflow, MLflow (serveur, registry, promotion), Superset, Grafana, Prometheus, listener de métriques, catalogue, rôles, RGPD (pseudonymisation, effacement, conservation) | `dags/*.py`, `monitoring/` (tableaux de bord JSON, configuration Prometheus), `superset/` (export du tableau de bord), `governance/`, `docs/data_dictionary.md` |
+| **Membre 1** – Ingestion, Lakehouse, qualité, analytics, ML, RGPD | Kafka, Kafka Connect, Debezium, schéma PostgreSQL `shop`, générateur, Bronze / Silver / Gold, Delta Lake, Hive Metastore, Great Expectations, streaming, cube Spark SQL, MLlib, MLflow, scoring, pseudonymisation, effacement | `docker-compose.yml` (cœur), `src/jobs/`, `src/ml/`, `quality/`, `connect/debezium-shop.json`, `sql/cube/` |
+| **Membre 2** – Orchestration, visualisation, supervision, gouvernance | Airflow, Superset, Grafana, listener de métriques, catalogue, rôles, test de bout en bout | `dags/*.py`, `monitoring/grafana/`, `superset/`, `governance/`, `scripts/e2e.py` |
 
 ### 10.1 Contrats d'interface (semaine 1, communs)
 
 | Contrat | Producteur → consommateurs | Contenu |
 | --- | --- | --- |
-| C1 Schéma `silver.reviews` | M1 → M2, M3 | Colonnes, types, clé `review_id`, colonnes techniques |
-| C2 Schéma `gold.features_reviews` et `gold.review_predictions` | M2 → M1 (streaming), M3 | Colonnes, `model_version`, `scored_by` |
-| C3 Signature de scoring | M2 → M1 | `score(df: DataFrame, model) -> DataFrame` ajoutant `p_suspect`, `is_suspect_ml` |
-| C4 Commandes des jobs | M1, M2 → M3 | Point d'entrée `spark-submit`, arguments, codes de retour |
-| C5 Schéma `ops.*` | M3 → M1, M2 | Tables de métriques et de journaux |
-| C6 Fonction de pseudonymisation | M3 → M1 | `pseudonymise(col, key) -> Column` |
+| C1 Schéma `silver.reviews` | M1 → M2 | Colonnes, types, clé `review_id`, colonnes techniques |
+| C2 Schéma `gold.features_reviews` et `gold.review_predictions` | M1 → M2 | Colonnes, `model_version`, `scored_by` |
+| C3 Signature de scoring | M1 | `score(df: DataFrame, model) -> DataFrame` ajoutant `p_suspect`, `is_suspect_ml` |
+| C4 Commandes des jobs | M1 → M2 | Point d'entrée `spark-submit`, arguments, codes de retour |
+| C5 Schéma `ops.*` | M2 → M1 | Tables de métriques et de journaux |
+| C6 Fonction de pseudonymisation | M1 | `pseudonymise(col, key) -> Column` |
 
 ### 10.2 Travail en parallèle
 
 ```mermaid
 flowchart LR
-  C[S1 : contrats C1 à C6<br/>+ échantillon 10 000 lignes<br/>+ Docker Compose minimal] --> M1[M1 : Kafka, Debezium,<br/>Bronze, Silver réels]
-  C --> M2[M2 : ML sur le CSV<br/>étiqueté, en local]
-  C --> M3[M3 : DAG avec tâches factices,<br/>tableaux de bord sur Gold d'exemple]
+  C[S1 : contrats C1 à C6<br/>+ échantillon 10 000 lignes<br/>+ Docker Compose minimal] --> M1[M1 : Kafka, Debezium,<br/>Bronze, Silver, Gold, ML]
+  C --> M2[M2 : DAG, Superset, Grafana<br/>sur Gold d'exemple]
   M1 --> I[S5 : intégration<br/>bout en bout]
   M2 --> I
-  M3 --> I
 ```
 
-- M2 n'attend pas le pipeline : le Fake Reviews Dataset est un CSV autonome, et le cube se développe sur un Gold d'exemple généré depuis l'échantillon.
-- M3 n'attend ni les jobs ni le modèle : les tâches Airflow appellent des scripts factices respectant C4 ; Superset et Grafana se construisent sur des tables d'exemple respectant C1, C2 et C5.
-- M1 intègre le scoring par la signature C3, d'abord avec un modèle factice qui renvoie un score aléatoire.
+- M1 construit le Lakehouse, le cube, le modèle et le scoring.
+- M2 n'attend pas la fin du pipeline : les tâches Airflow appellent des scripts respectant C4 ; Superset et Grafana se construisent sur des tables d'exemple respectant C1, C2 et C5.
 - Revue croisée : chaque *pull request* est relue par un autre membre ; une réunion d'intégration de 30 min a lieu chaque semaine.
 
 ## 11. Déploiement Docker Compose
