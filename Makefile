@@ -8,7 +8,7 @@ COMPOSE       = docker compose
 ALL_PROFILES  = --profile core --profile bi --profile orchestration --profile monitoring --profile tools
 SPARK_SUBMIT  = spark-submit --conf spark.cores.max=1
 
-.PHONY: help build up-core up-all down demo-reset seed load-full silver gx gold train score shop-init topics connect catalog generate erase test smoke e2e ps stats
+.PHONY: help build up-core up-all down demo-reset seed load-full silver gx gold train score shop-init topics connect catalog generate erase test smoke e2e ps stats roles
 
 help:
 	@echo "make up-core     demarre le coeur (PostgreSQL, Kafka, Debezium, Metastore, Spark, MLflow)"
@@ -111,6 +111,9 @@ test:
 smoke:
 	$(COMPOSE) exec -T spark-master $(SPARK_SUBMIT) /opt/tests/smoke/smoke_delta_hms.py write
 	$(COMPOSE) exec -T spark-worker $(SPARK_SUBMIT) /opt/tests/smoke/smoke_delta_hms.py read
+
+roles:
+	bash scripts/apply_roles.sh
 
 e2e:
 	@echo "make e2e : disponible en phase 11 (scenario de bout en bout)." && exit 1
