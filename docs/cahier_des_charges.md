@@ -842,9 +842,9 @@ trustreview-ai/
 └── docs/                      # rapport, diapositives, dictionnaire, fiches de contribution
 ```
 
-## 12. Scénario de démonstration (20 min)
+## 12. Scénario de démonstration (1 min)
 
-La démonstration suit un avis généré automatiquement, de son insertion dans PostgreSQL jusqu'à la décision du modérateur, après avoir montré la chaîne batch. L'historique est chargé la veille : seule une rafale de nouveaux avis est traitée en direct.
+La démonstration tient en une minute. L'historique est déjà chargé : on montre seulement le tableau de bord, un nouvel avis, puis la supervision.
 
 ### 12.1 Préparation (veille, hors chronomètre)
 
@@ -857,19 +857,12 @@ La démonstration suit un avis généré automatiquement, de son insertion dans 
 
 | Étape | Présentateur | Action concrète | Ce que voit le jury | Durée |
 | --- | --- | --- | --- | --- |
-| 1 Historique | M1 | Spark SQL : `SELECT COUNT(*)` sur Bronze, Silver et Gold ; ouverture d'un fichier JSONL source | Comptages par couche, lignes écartées expliquées (doublons, quarantaine) | 2 min |
-| 2 Ingestion | M1 | `docker compose run --rm generator --mode replay --rate 20 --duration 120` | Insertion dans PostgreSQL ; messages dans `shop.public.reviews` (`kafka-console-consumer`, 3 messages) | 2 min |
-| 3 Bronze | M1 | `SELECT _kafka_offset, _ingested_at, _raw FROM bronze.cdc_reviews ORDER BY _ingested_at DESC LIMIT 5` | Enveloppe Debezium d'origine conservée | 1 min |
-| 4 Silver | M1 | Ouverture du rapport Data Docs de Great Expectations ; requête sur `silver.quarantine` | Attentes réussies et échouées, avis mal formé injecté volontairement en quarantaine | 2 min |
-| 5 Gold | M2 | Requête du cube (§ 6.3) dans Spark SQL | Agrégats par catégorie et mois | 1 min |
-| 6 Classification | M2 | `SELECT review_id, p_suspect, is_suspect_ml, scored_by FROM gold.review_predictions ORDER BY scored_at DESC` | Nouveaux avis scorés par le flux (`scored_by = 'stream'`) | 1 min |
-| 7 MLflow | M3 | Interface MLflow : comparaison des trois modèles, matrice de confusion, alias `champion` | Métriques réelles obtenues, modèle promu et sa justification | 2 min |
-| 8 Superset | M3 | Tableau de bord, filtre sur la dernière heure | Indicateurs mis à jour, produit cible dans le top des produits à risque | 2 min |
-| 9 Grafana | M3 | `generator --mode burst --product <asin> --rate 50` pendant 60 s | Pic de débit, retard qui monte puis se résorbe, latence p95, prédictions par minute | 2 min |
-| 10 Avis suspect | Tous | Insertion de l'avis vedette (`generator --mode single --id <id>`), suivi à chaque couche par son `review_id`, puis décision du modérateur dans `psql` | Parcours complet et retour de la décision dans Gold | 4 min |
-| Questions | — | — | — | 1 min de marge |
+| 1 Superset | M2 | Ouvrir le dashboard TrustReview | Nombre d'avis et part d'avis au style suspect | 15 s |
+| 2 Nouvel avis | M1 | `generator --mode single` puis suivi jusqu'à Gold | L'avis apparaît scoré | 20 s |
+| 3 Grafana | M2 | Dashboard pipeline, plage Last 24 hours | Débit, latence, dernier micro-lot | 15 s |
+| 4 Conclusion | M1 et M2 | Rappeler qu'un score ouvre un examen humain | Phrase de clôture | 10 s |
 
-### 12.3 Parcours de l'avis suspect (étape 10)
+### 12.3 Parcours de l'avis suspect (étape 2)
 
 ```mermaid
 sequenceDiagram
