@@ -3,9 +3,7 @@
 Plateforme Big Data locale de détection d'avis clients suspects. Architecture Lambda, Delta Lake en médaillon (Bronze, Silver, Gold), Spark MLlib, en batch et en temps réel (PostgreSQL → Debezium → Kafka → Spark Structured Streaming). Les avis signalés sont transmis à des modérateurs humains : **une prédiction n'est jamais une preuve de fraude**.
 
 - Cahier des charges : [docs/cahier_des_charges.md](docs/cahier_des_charges.md)
-- Avancement phase par phase : [docs/avancement.md](docs/avancement.md)
-- Valeurs mesurées, avec leur commande : [docs/mesures.md](docs/mesures.md)
-- Passation (suite du travail) : [docs/passation_wiam.md](docs/passation_wiam.md)
+- Résultats ML : [docs/resultats_ml.md](docs/resultats_ml.md)
 
 ## Architecture
 
