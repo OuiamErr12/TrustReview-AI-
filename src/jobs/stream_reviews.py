@@ -100,12 +100,14 @@ def make_batch_fn(name: str, table: str):
     def process(kafka_df: DataFrame, batch_id: int) -> None:
         t0 = time.time()
         bronze = to_bronze(kafka_df, batch_id, name).persist()
-        (bronze.write.format("delta").mode("append")
-               .option("txnAppId", f"bronze_{name}").option("txnVersion", batch_id)
-               .saveAsTable(table))
-        n = bronze.count()
-        n_err = bronze.where("_parse_error IS NOT NULL").count() if n else 0
-        bronze.unpersist()
+        try:
+            (bronze.write.format("delta").mode("append")
+                   .option("txnAppId", f"bronze_{name}").option("txnVersion", batch_id)
+                   .saveAsTable(table))
+            n = bronze.count()
+            n_err = bronze.where("_parse_error IS NOT NULL").count() if n else 0
+        finally:
+            bronze.unpersist(blocking=True)
         record_metrics(name, batch_id, n, n_err, int((time.time() - t0) * 1000), {})
     return process
 
@@ -114,9 +116,11 @@ def make_downstream_fn(name: str, downstream):
     def process(bronze: DataFrame, batch_id: int) -> None:
         t0 = time.time()
         bronze = bronze.persist()
-        n = bronze.count()
-        extra = downstream(bronze, batch_id) if n else {}
-        bronze.unpersist()
+        try:
+            n = bronze.count()
+            extra = downstream(bronze, batch_id) if n else {}
+        finally:
+            bronze.unpersist(blocking=True)
         record_metrics(f"{name}_aval", batch_id, n, None, int((time.time() - t0) * 1000), extra or {})
     return process
 
