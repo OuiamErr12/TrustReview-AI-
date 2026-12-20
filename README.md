@@ -107,7 +107,7 @@ Pendant l'entraînement (`make train`), arrêter `spark-streaming` et les profil
 | 5 | Gold : étoile, features, règles comportementales, cube Spark SQL | Validée |
 | 6 | MLlib (3 modèles), MLflow Model Registry, scoring batch et streaming | Validée |
 | 7 | RGPD : droit à l'effacement (`make erase`), liste de blocage | Validée |
-| Suite | Superset, Grafana, DAG Airflow, rôles, catalogue, test e2e | À faire (Wiam) |
+| Suite | Superset, Grafana, DAG Airflow, rôles, catalogue, test e2e | Services et interfaces vérifiés ; DAGs importés mais encore en pause ; E2E validé sur une stack initialisée |
 
 Chiffres clés (détail dans [docs/mesures.md](docs/mesures.md)) : environ 940 000 avis en Silver et Gold ; champion v1 (régression logistique) F1 0,9233 sur le jeu de test ; Bronze visible 5,5 à 9,9 s après l'insertion dans PostgreSQL.
 
