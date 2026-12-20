@@ -1,0 +1,21 @@
+
+digraph ml_pipeline {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.55", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=13, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=TB;
+        lab [label="silver.labelled_reviews\n40 391 avis"];
+        split [label="Split 70/15/15\nstratifié, graine 42"];
+        pipe [label="Pipeline MLlib\nTF-IDF + style + catégorie"];
+        models [label="LR / NB / RF\n+ références"];
+        val [label="Validation\nchoix F1 + seuil 0,48"];
+        test [label="Test unique\n6 066 avis"];
+        reg [label="MLflow Registry\nchampion v1"];
+        score [label="Scoring batch\net streaming"];
+        {rank=same; lab; split; pipe; models;}
+        {rank=same; val; test; reg; score;}
+        lab -> split -> pipe -> models;
+        models -> val -> test -> reg -> score;
+        
+}
