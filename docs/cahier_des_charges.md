@@ -1029,16 +1029,12 @@ gantt
   Rapport, diapositives, répétitions       :c3, 2027-02-11, 18d
   section Membre 1
   Kafka, Debezium, Bronze                   :m1a, 2027-01-11, 7d
-  Silver, Great Expectations                :m1b, 2027-01-18, 7d
-  Gold étoile, streaming                    :m1c, 2027-01-25, 7d
+  Silver, Great Expectations, Gold          :m1b, 2027-01-18, 7d
+  Cube, ML, MLflow, scoring, RGPD           :m1c, 2027-01-25, 7d
   section Membre 2
-  Analyse exploratoire, features            :m2a, 2027-01-11, 7d
-  Trois modèles, évaluation                 :m2b, 2027-01-18, 7d
-  Cube Spark SQL, scoring                   :m2c, 2027-01-25, 7d
-  section Membre 3
-  Airflow et MLflow (tâches factices)       :m3a, 2027-01-11, 7d
-  Superset, Grafana, listener               :m3b, 2027-01-18, 7d
-  Gouvernance, RGPD, catalogue              :m3c, 2027-01-25, 7d
+  Airflow, catalogue, rôles                 :m2a, 2027-01-11, 7d
+  Superset, Grafana, listener               :m2b, 2027-01-18, 7d
+  Test e2e, rapport, démonstration          :m2c, 2027-01-25, 7d
   section Jalons
   Validation de la proposition              :milestone, j0, 2027-01-08, 0d
   Chaîne complète fonctionnelle            :milestone, j1, 2027-02-10, 0d
