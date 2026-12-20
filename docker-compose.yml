@@ -268,17 +268,24 @@ services:
       AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY}
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
-      AIRFLOW__CORE__PARALLELISM: 4
+      AIRFLOW__CORE__PARALLELISM: 2
+      AIRFLOW__WEBSERVER__WORKERS: 1
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: 1
+      PYTHONPATH: /opt/trustreview
+      MLFLOW_TRACKING_URI: http://mlflow:5000
     command: >
-      bash -c "airflow db migrate
-      && (airflow users create --role Admin --username $${AIRFLOW_ADMIN_USER}
-          --password $${AIRFLOW_ADMIN_PASSWORD} --firstname Admin --lastname TrustReview
-          --email admin@trustreview.local || true)
-      && exec airflow standalone"
+      bash -c "airflow db migrate &&
+      (airflow users create --role Admin --username '$${AIRFLOW_ADMIN_USER}'
+      --password '$${AIRFLOW_ADMIN_PASSWORD}' --firstname Admin --lastname TrustReview
+      --email admin@trustreview.local || true) &&
+      exec airflow standalone"
     ports: ["127.0.0.1:8082:8080"]
     volumes:
       - ./dags:/opt/airflow/dags
       - ./src:/opt/trustreview
+      - ./sql:/opt/sql
+      - ./quality:/opt/quality
+      - ./governance:/opt/governance
       - ./data:/data
       - lakehouse:/lakehouse
       - mlflow_artifacts:/mlflow
