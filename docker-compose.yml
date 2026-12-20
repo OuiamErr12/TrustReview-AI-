@@ -200,7 +200,7 @@ services:
     image: trustreview/mlflow:2
     environment:
       MLFLOW_DB_PASSWORD: ${MLFLOW_DB_PASSWORD}
-    ports: ["127.0.0.1:5000:5000"]
+    ports: ["127.0.0.1:${MLFLOW_HOST_PORT:-5000}:5000"]
     volumes: ["mlflow_artifacts:/mlflow"]
     depends_on:
       postgres: { condition: service_healthy }
