@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "9e47b08e-81bd-49c8-af13-495a5e70611d",
+      "id": "705a0f07-bb5d-4672-adc4-ec9cc33e98b9",
       "kwargs": {
         "column": "label"
       },
@@ -10,7 +10,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "4d7b6471-6933-4226-b296-75a023b78b23",
+      "id": "82c4bcf2-7d93-42da-898a-a27c058f65df",
       "kwargs": {
         "column": "label",
         "value_set": [
@@ -23,7 +23,7 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "62f1ca04-693d-473f-b7c5-8ba38e75aa88",
+      "id": "495755c8-f9fa-466b-a9bb-a8f863ac4ecc",
       "kwargs": {
         "column": "label",
         "max_value": 0.6,
@@ -34,7 +34,7 @@
       "type": "expect_column_mean_to_be_between"
     },
     {
-      "id": "72a3d12e-5485-4e9d-9caa-25f2e9d3028b",
+      "id": "e1905faf-07ea-430c-8bb4-c583f2e3d1a3",
       "kwargs": {
         "column": "review_id"
       },

@@ -1,11 +1,11 @@
 {
   "data": {
     "asset": {
-      "id": "49187525-c574-4333-8b90-387c048a7dbb",
+      "id": "e8dc1630-f99f-459d-aa46-0fa62e4de184",
       "name": "silver_reviews"
     },
     "batch_definition": {
-      "id": "966f10c6-4e95-49b2-8cb8-d70b67bc946d",
+      "id": "6215652f-7c9d-4bfe-aac6-40cab8bb3bd0",
       "name": "whole"
     },
     "datasource": {

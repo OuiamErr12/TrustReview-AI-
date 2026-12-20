@@ -96,6 +96,8 @@ Pendant l'entraînement (`make train`), arrêter `spark-streaming` et les profil
 
 ## Avancement
 
+État au 2026-12-20, d'après le dépôt et les services en cours.
+
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 1 | Squelette, Docker Compose (16 services, 5 profils), images, test de fumée | Validée |
@@ -105,7 +107,18 @@ Pendant l'entraînement (`make train`), arrêter `spark-streaming` et les profil
 | 5 | Gold : étoile, features, règles comportementales, cube Spark SQL | Validée |
 | 6 | MLlib (3 modèles), MLflow Model Registry, scoring batch et streaming | Validée |
 | 7 | RGPD : droit à l'effacement (`make erase`), liste de blocage | Validée |
-| Suite | Superset, Grafana, DAG Airflow, rôles, catalogue, test e2e | Services et interfaces vérifiés ; DAGs importés mais encore en pause ; E2E validé sur une stack initialisée |
+| 8 | DAG Airflow (`trustreview_pipeline`, `trustreview_erasure`) | Validée |
+| 9 | Grafana, listener de métriques et alertes | Validée |
+| 10 | Superset (8 graphiques), rôles PostgreSQL et catalogue Hive | Validée |
+| 11 | Test de bout en bout (`make e2e`) | Validée |
+| 12 | Résultats ML, rapport, présentation, démonstration, fiches | Validée |
+
+Limites encore ouvertes :
+- Phase 8 : `trustreview_pipeline` a enchaîné Bronze → Silver → GX → Gold → score → Gold (`airflow dags test` et exécution planifiée, état success). `trustreview_erasure` s'importe. Pendant le batch, `spark-streaming` et `spark-thrift` doivent être arrêtés, sinon le worker n'a plus assez de ressources. Le DAG watchdog du § 7.1 n'est pas dans le dépôt.
+- Phase 9 : le dashboard et 9 panneaux sont provisionnés. Les métriques `reviews` s'arrêtent au 2026-12-20 00:21 UTC : Last 1 hour est vide, Last 24 hours contient encore des points. Deux alertes sont en place.
+- Phase 10 : dashboard Superset publié avec 8 graphiques ; rôles `debezium`, `moderator` et `grafana_ro` présents. `make metadata` régénère le catalogue ; `governance/catalogue.md` n'est pas versionné.
+- Phase 11 : `make e2e` a validé un nouvel avis CDC jusqu'à Gold sur un Lakehouse déjà initialisé. L'installation complète sur une machine vierge n'est pas validée.
+- Phase 12 : `docs/resultats_ml.md`, rapport de 16 pages, présentation de 15 diapositives, vidéo de démo et fiches sont dans le dépôt. Les fiches ne sont pas signées.
 
 Chiffres clés : environ 940 000 avis en Silver et Gold ; champion v1 (régression logistique) F1 0,9233 sur le jeu de test ; Bronze visible 5,5 à 9,9 s après l'insertion dans PostgreSQL. Détail ML dans [docs/resultats_ml.md](docs/resultats_ml.md).
 

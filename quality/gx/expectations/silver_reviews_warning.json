@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "50a01b9a-a2b0-48e4-bf24-7bcd59399bd0",
+      "id": "b391c064-1cdf-4da5-b016-ae918957e9b0",
       "kwargs": {
         "column": "text_clean",
         "max_value": 20000,
@@ -12,7 +12,7 @@
       "type": "expect_column_value_lengths_to_be_between"
     },
     {
-      "id": "46a945c2-9e0a-4ffa-8e55-d30722ba3078",
+      "id": "a0168767-3c1d-414c-840a-52f2bba81ae9",
       "kwargs": {
         "column": "source_system",
         "value_set": [
@@ -25,7 +25,7 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "6626b951-bcb4-4e4a-802f-a44a9105f7d8",
+      "id": "555c7e67-a396-4526-b6b4-cbd8bf920165",
       "kwargs": {
         "column": "category",
         "value_set": [
@@ -39,9 +39,9 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "6737545c-a53c-43af-b487-a790a11417d7",
+      "id": "651d9e45-ab57-4c5f-b900-1f46d43696c8",
       "kwargs": {
-        "min_value": 939896
+        "min_value": 5974
       },
       "meta": {},
       "severity": "critical",

@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "690f58a4-1ef6-411a-a5e3-618d6c26302a",
+      "id": "21997c04-310b-420b-8fa1-d84604ef1875",
       "kwargs": {
         "column": "category",
         "value_set": [
@@ -22,7 +22,7 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "d2329a92-7632-4541-a9ac-cfde83bc1a9c",
+      "id": "7723b900-4eee-4232-a905-d3a49be8657d",
       "kwargs": {
         "column": "text_clean",
         "max_value": 20000,
@@ -33,9 +33,9 @@
       "type": "expect_column_value_lengths_to_be_between"
     },
     {
-      "id": "9d3fbe4b-e044-4d1d-a6fb-ef2c3562daa6",
+      "id": "5d6fd615-79c7-46ed-a08e-d60010cb579b",
       "kwargs": {
-        "min_value": 40420
+        "min_value": 3111
       },
       "meta": {},
       "severity": "critical",

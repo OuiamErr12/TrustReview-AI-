@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "c820b2a9-2253-4ec6-9783-e81360155114",
+      "id": "ba8a703a-df58-401f-b9fc-63da11be77c1",
       "kwargs": {
         "column": "review_id"
       },
@@ -10,7 +10,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "9646cebf-328d-4925-8e57-cd50c11f596d",
+      "id": "4c5febc7-66ee-49ab-943b-acc9a2096617",
       "kwargs": {
         "column": "text_clean"
       },
@@ -19,7 +19,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "3d771b3d-08d1-4fb9-b5b7-2aa6183f355e",
+      "id": "491ea37c-19c5-4324-9bda-98473e170650",
       "kwargs": {
         "column": "rating"
       },
@@ -28,7 +28,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "a55ec59a-a676-4cbf-8fa4-f2fb9387facc",
+      "id": "da288a8d-c2b9-4767-8b77-d42f37b9cab6",
       "kwargs": {
         "column": "review_ts"
       },
@@ -37,7 +37,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "aab402b9-9f10-4332-ad2a-a1b7d31976b7",
+      "id": "d2651377-9604-4831-85da-427fc6308e34",
       "kwargs": {
         "column": "review_id"
       },
@@ -46,7 +46,7 @@
       "type": "expect_column_values_to_be_unique"
     },
     {
-      "id": "190a0acd-aebf-46e3-8da2-01534c322215",
+      "id": "d17ca3e4-58a1-49b9-80a3-0cf648c0fcf1",
       "kwargs": {
         "column": "rating",
         "max_value": 5.0,
@@ -57,7 +57,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "1cf6a569-00ad-4bc7-9d19-919b90147822",
+      "id": "6907f051-13d7-46ec-8685-8d25369a9647",
       "kwargs": {
         "column": "review_ts",
         "max_value": "2100-01-01T00:00:00",
@@ -68,7 +68,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "c22a458b-81c0-4656-b88e-ae9a3de0b970",
+      "id": "70c31113-c6cc-42b2-8c55-58e2193d7081",
       "kwargs": {
         "column": "user_pseudo_id",
         "regex": "^[0-9a-f]{64}$"
