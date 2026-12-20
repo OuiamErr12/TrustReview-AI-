@@ -116,6 +116,13 @@ Chiffres clés : environ 940 000 avis en Silver et Gold ; champion v1 (régressi
 | **Membre 1 – Ouiam** | Infrastructure Docker, ingestion et CDC, Bronze/Silver/Gold, Great Expectations, streaming, cube, ML et MLflow, droit à l'effacement |
 | **Membre 2 – Wiam** | Superset, Grafana (et listener de métriques), DAG Airflow, rôles et accès, catalogue, test de bout en bout, `docs/resultats_ml.md` |
 
+## Démonstration (1 min)
+
+1. Superset : nombre d'avis et part d'avis au style suspect.
+2. Insertion d'un avis, suivi jusqu'à Gold.
+3. Grafana : débit et latence, plage Last 24 hours.
+4. Conclusion : un score ouvre un examen humain.
+
 ## Arborescence
 
 `src/common` (fonctions partagées batch et streaming), `src/jobs` (jobs Spark), `src/ml` (entraînement, évaluation, scoring), `sql/ddl` et `sql/cube` (DDL et requêtes analytiques), `quality/gx` (Great Expectations), `generator/` (simulateur de boutique), `connect/` (connecteur Debezium), `docker/` (Dockerfiles), `tests/unit`, `tests/smoke`, `tests/checks` (contrôles de cohérence), `dags/`, `superset/`, `monitoring/`, `governance/` (à compléter). Voir le § 11.5 du cahier des charges.
