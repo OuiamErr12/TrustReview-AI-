@@ -8,7 +8,7 @@ COMPOSE       = docker compose
 ALL_PROFILES  = --profile core --profile bi --profile orchestration --profile monitoring --profile tools
 SPARK_SUBMIT  = spark-submit --conf spark.cores.max=1
 
-.PHONY: help build up-core up-all down demo-reset seed load-full silver gx gold train score shop-init topics connect catalog generate erase test smoke e2e ps stats roles metadata
+.PHONY: help build up-core up-all down demo-reset seed load-full silver gx gold train score shop-init topics connect catalog generate erase test smoke e2e ps stats roles metadata superset-init
 
 help:
 	@echo "make up-core     demarre le coeur (PostgreSQL, Kafka, Debezium, Metastore, Spark, MLflow)"
@@ -117,6 +117,9 @@ roles:
 
 metadata:
 	$(COMPOSE) exec -T spark-master python3 /opt/governance/catalog.py
+
+superset-init:
+	python3 scripts/bootstrap_superset.py
 
 e2e:
 	@echo "make e2e : disponible en phase 11 (scenario de bout en bout)." && exit 1
