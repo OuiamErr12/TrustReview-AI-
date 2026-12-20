@@ -1,6 +1,6 @@
 # Résultats de l'apprentissage automatique
 
-Les chiffres de ce document viennent de [mesures.md](mesures.md) (section « Apprentissage automatique », phase 6, commande `make train`, log `data/train_run1.log`) et du Model Registry MLflow (`trustreview-classifier`, alias `champion`, version 1). Aucune valeur n'est extrapolée.
+Les chiffres de ce document viennent de l'entraînement (`make train`) et du Model Registry MLflow (`trustreview-classifier`, alias `champion`, version 1). Aucune valeur n'est extrapolée.
 
 Le modèle prédit si un avis **ressemble au style des textes générés par ordinateur** (étiquette `CG` du Fake Reviews Dataset). Appliqué aux avis Amazon, qui n'ont pas d'étiquette, il produit un **avis au style suspect**, pas une preuve de faux avis.
 
@@ -8,12 +8,12 @@ Le modèle prédit si un avis **ressemble au style des textes générés par ord
 
 | Élément | Valeur | Source |
 | --- | --- | --- |
-| Table d'entrée | `silver.labelled_reviews`, version Delta 7 | mesures.md |
-| Avis étiquetés bruts | 40 420 | mesures.md |
-| Après dédoublonnage par empreinte du texte | 40 391 (0 empreinte à étiquettes contradictoires) | mesures.md |
+| Table d'entrée | `silver.labelled_reviews`, version Delta 7 | résultats mesurés |
+| Avis étiquetés bruts | 40 420 | résultats mesurés |
+| Après dédoublonnage par empreinte du texte | 40 391 (0 empreinte à étiquettes contradictoires) | résultats mesurés |
 | Découpage | 70 / 15 / 15, stratifié `label × catégorie`, graine 42 | `src/ml/train.py` |
-| Entraînement / validation / test | 28 268 / 6 057 / 6 066 (environ 50 % de CG partout) | mesures.md |
-| Fuite train / test | 0 empreinte commune | mesures.md |
+| Entraînement / validation / test | 28 268 / 6 057 / 6 066 (environ 50 % de CG partout) | résultats mesurés |
+| Fuite train / test | 0 empreinte commune | résultats mesurés |
 | Prétraitement | Entièrement dans le `Pipeline` MLlib, ajusté sur l'entraînement seul | `src/ml/pipelines.py` |
 
 Le jeu de test n'est utilisé **qu'une fois**, après le choix du modèle et du seuil sur la validation.
@@ -47,7 +47,7 @@ Le texte porte l'essentiel du signal (F1 0,916). Le style seul est nettement plu
 
 ## 4. Leave-one-category-out
 
-Entraînement de la régression logistique combinée sur 9 catégories, évaluation sur la validation de la catégorie exclue. mesures.md donne l'intervalle de F1, pas le détail catégorie par catégorie (celui-ci est dans les métriques MLflow `loco_<catégorie>_f1`).
+Entraînement de la régression logistique combinée sur 9 catégories, évaluation sur la validation de la catégorie exclue. Les résultats mesurés donnent l'intervalle de F1, pas le détail catégorie par catégorie (celui-ci est dans les métriques MLflow `loco_<catégorie>_f1`).
 
 | Indicateur | Valeur |
 | --- | --- |
@@ -75,7 +75,7 @@ La pondération **n'améliore pas** le résultat sur cette variante. Le champion
 | Hyperparamètres | `regParam=0,1`, `elasticNetParam=0` | Meilleure combinaison du `TrainValidationSplit` |
 | Seuil | **0,48** | Seuil qui maximise le F1 sur la validation |
 | Plancher de qualité | F1 validation > max(référence longueur, référence majorité) | Portail avant promotion `champion` |
-| Registry | `trustreview-classifier` v1, alias `challenger` puis `champion` | mesures.md |
+| Registry | `trustreview-classifier` v1, alias `challenger` puis `champion` | résultats mesurés |
 
 Le seuil 0,48 est légèrement sous 0,50 : sur la validation, un peu plus de rappel était préférable au F1. Ce seuil est enregistré avec le modèle et réutilisé tel quel en batch et en streaming.
 
