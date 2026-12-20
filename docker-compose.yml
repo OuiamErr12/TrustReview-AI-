@@ -18,6 +18,7 @@ x-spark: &spark
     - ./tests:/opt/tests
     - ./sql:/opt/sql
     - ./quality:/opt/quality
+    - ./governance:/opt/governance
   networks: [trustreview]
 
 services:
