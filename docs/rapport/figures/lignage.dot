@@ -1,0 +1,24 @@
+
+digraph lignage {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.45", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=LR;
+        a [label="Amazon 2023"];
+        f [label="Fake Reviews"];
+        shop [label="Boutique PostgreSQL"];
+        bf [label="bronze.amazon_*"];
+        bl [label="bronze.fake_*"];
+        bc [label="bronze.cdc_*"];
+        silver [label="silver.reviews\nlabelled_reviews"];
+        ml [label="MLflow champion"];
+        gold [label="gold.fact_review"];
+        cube [label="agg_* + cube"];
+        ss [label="Superset"];
+        a -> bf; f -> bl; shop -> bc;
+        bf -> silver; bl -> silver; bc -> silver;
+        silver -> gold; silver -> ml; ml -> gold;
+        gold -> cube -> ss; gold -> ss;
+        
+}
