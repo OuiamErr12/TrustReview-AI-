@@ -1,0 +1,25 @@
+
+digraph cdc {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.45", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=LR;
+        insert [label="INSERT avis\nPostgreSQL shop"];
+        wal [label="WAL logique"];
+        dbz [label="Debezium"];
+        k1 [label="shop.public.reviews"];
+        k2 [label="shop.public.products"];
+        k3 [label="shop.public.moderation_decisions"];
+        s1 [label="Streaming\nKafka → Bronze"];
+        bronze [label="bronze.cdc_*", fillcolor="#F4E8D4", color="#A67C52"];
+        s2 [label="Aval\nSilver + scoring"];
+        gold [label="gold.fact_review\n+ predictions"];
+        metrics [label="ops.stream_metrics"];
+        insert -> wal -> dbz;
+        dbz -> k1; dbz -> k2; dbz -> k3;
+        k1 -> s1; k2 -> s1; k3 -> s1;
+        s1 -> bronze -> s2 -> gold;
+        s1 -> metrics; s2 -> metrics;
+        
+}
