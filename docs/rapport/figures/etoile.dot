@@ -1,0 +1,17 @@
+
+digraph etoile {
+  graph [fontname="Helvetica", bgcolor="white", pad="0.3", ranksep="0.55", nodesep="0.35", splines=ortho];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", color="#1A7A6E", fillcolor="#E7F6F3", fontcolor="#0C1626", margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5B6775", arrowsize=0.7];
+  
+        rankdir=TB;
+        fact [label="gold.fact_review\nreview_id PK\ndate_key, product_key, category_key\nrating, status_key\nuser_pseudo_id, p_suspect\nis_suspect, flags R1–R3\nsource_system, model_version", fillcolor="#E7F6F3"];
+        ddate [label="dim_date\ndate_key PK\nyear, month, week"];
+        dprod [label="dim_product\nproduct_key PK\ntitle, store, price"];
+        dcat [label="dim_category\ncategory_key PK\nmain_category"];
+        drate [label="dim_rating\nrating PK\nrating_label"];
+        dstat [label="dim_status\nstatus_key PK\npredicted_status\nmoderation_status"];
+        ddate -> fact; dprod -> fact; dcat -> fact; drate -> fact; dstat -> fact;
+        {rank=same; ddate; dprod; dcat; drate; dstat;}
+        
+}
