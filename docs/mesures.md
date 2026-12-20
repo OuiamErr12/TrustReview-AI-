@@ -336,3 +336,12 @@ Le heartbeat seul n'a fait avancer que `confirmed_flush_lsn`, une fois ; ce sont
 | `pg_statistic` (`24616`, après VACUUM FULL) | 1 (ligne morte retenue par `catalog_xmin`) |
 | TOAST de `pg_statistic` | 0 |
 | Lignes vivantes de `pg_statistic` (`stavalues1..5`) et `pg_stats` des 26 colonnes | 0 |
+
+## Test de bout en bout (échantillon, 2026-12-19)
+
+| Mesure | Valeur | Commande |
+| --- | --- | --- |
+| Insertion boutique | shop_review_id 16 | `make e2e` (`scripts/e2e.py`, generator `--mode single`) |
+| Présence Gold | review_id `152a38885ccfe23ffec1d4a5cb7d3de9658c23220620ada2330e96fcde9f44b6`, model_version 1, scored_by stream | PySpark local sur `gold.fact_review` joint à `silver.reviews` |
+| Délai insertion → Gold | 192.2 s | horloge hôte, validation du micro-lot puis lecture Spark unique |
+| Micro-lots reviews_aval | 15 → 16 | `ops.stream_metrics` |
