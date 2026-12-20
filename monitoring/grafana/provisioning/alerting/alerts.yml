@@ -1,0 +1,117 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: trustreview-pipeline
+    folder: TrustReview
+    interval: 1m
+    rules:
+      - uid: trustreview-no-microbatch
+        title: Aucun micro-lot depuis 5 min
+        condition: C
+        for: 0s
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: Le streaming n'a plus écrit de heartbeat depuis 5 minutes.
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: postgres-ops
+            model:
+              rawSql: >
+                SELECT EXTRACT(EPOCH FROM (now() - COALESCE(MAX(last_seen), now() - interval '1 hour')))
+                AS seconds_since_batch
+                FROM ops.stream_heartbeat
+              format: table
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [300]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+                    params: []
+                  type: query
+              refId: C
+
+      - uid: trustreview-latency-p95
+        title: Latence p95 superieure a 30 s
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: La latence p95 Gold - Kafka depasse 30 s.
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: postgres-ops
+            model:
+              rawSql: >
+                SELECT COALESCE(MAX(latency_p95_ms), 0) AS p95_ms
+                FROM ops.stream_metrics
+                WHERE query_name = 'reviews_aval' AND ts > now() - interval '5 minutes'
+              format: table
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [30000]
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    type: last
+                    params: []
+                  type: query
+              refId: C
