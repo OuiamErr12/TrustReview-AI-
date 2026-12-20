@@ -68,7 +68,7 @@ make generate             # flux d'avis rejoués : PostgreSQL -> Kafka -> Bronze
 
 Données complètes : `scripts/download_data.sh` (ou `.ps1`) puis `make load-full` à la place de `make seed`.
 
-Cet enchaînement a été exécuté étape par étape sur les données complètes (phases 1 à 7, voir [docs/avancement.md](docs/avancement.md)). Il n'a **pas encore été rejoué d'un bloc sur une machine vierge avec le seul échantillon** : c'est l'objet du test de bout en bout (`make e2e`, à faire).
+Cet enchaînement a été exécuté étape par étape sur les données complètes (phases 1 à 7, voir [docs/avancement.md](docs/avancement.md)). `make e2e` a aussi validé le trajet d'un nouvel avis CDC jusqu'à Gold sur un Lakehouse déjà initialisé. Cela ne valide pas encore l'installation complète ni l'exécution de tous les jobs sur une machine vierge.
 
 Autres commandes : `make ps` (état), `make stats` (mémoire), `make down` (arrêt, données conservées), `make demo-reset` (vide Kafka, le Lakehouse et le catalogue), `make erase USER=<user_id>` (droit à l'effacement, voir la phase 7 dans `docs/avancement.md`).
 
