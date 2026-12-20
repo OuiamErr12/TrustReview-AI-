@@ -135,11 +135,12 @@ def build_downstream(spark):
 
 
 def main():
-    spark = get_spark("trustreview-stream-reviews", cores=2,
+    spark = get_spark("trustreview-stream-reviews", cores=1,
                       extra={"spark.sql.streaming.stopGracefullyOnShutdown": "true",
                              "spark.scheduler.mode": "FAIR"})
     run_sql_file(spark, "/opt/sql/ddl/10_bronze.sql")
     ensure_ops_schema()
+    spark.streams.addListener(StreamMetricsListener())
     downstream = build_downstream(spark)
 
     queries = []
