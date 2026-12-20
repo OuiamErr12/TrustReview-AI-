@@ -12,6 +12,7 @@ import time
 
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
+from pyspark.sql.streaming import StreamingQueryListener
 
 from common.ops import ensure_ops_schema, ops_conn
 from common.spark import get_spark, run_sql_file
@@ -53,6 +54,46 @@ def record_metrics(name: str, batch_id: int, n_rows: int, n_errors: int, duratio
         cur.execute("""INSERT INTO ops.stream_heartbeat VALUES (%s,%s,now())
                        ON CONFLICT (query_name) DO UPDATE SET last_batch_id = EXCLUDED.last_batch_id, last_seen = now()""",
                     (name, batch_id))
+
+
+class StreamMetricsListener(StreamingQueryListener):
+    """Complète ops.stream_metrics avec le débit Spark et le retard Kafka (maxOffsetsBehindLatest).
+
+    kafka-exporter ne voit pas ce retard : Spark Structured Streaming stocke ses offsets dans
+    ses checkpoints, pas dans un groupe de consommateurs.
+    """
+
+    def onQueryStarted(self, event) -> None:  # noqa: N802
+        return
+
+    def onQueryTerminated(self, event) -> None:  # noqa: N802
+        return
+
+    def onQueryProgress(self, event) -> None:  # noqa: N802
+        p = event.progress
+        max_lag = None
+        for src in p.sources or []:
+            metrics = dict(src.metrics or {})
+            raw = metrics.get("maxOffsetsBehindLatest")
+            if raw is None:
+                continue
+            try:
+                val = int(float(raw))
+            except (TypeError, ValueError):
+                continue
+            max_lag = val if max_lag is None else max(max_lag, val)
+        try:
+            with ops_conn() as c, c.cursor() as cur:
+                cur.execute(
+                    """UPDATE ops.stream_metrics
+                       SET input_rows_per_second = %s,
+                           processed_rows_per_second = %s,
+                           max_offsets_behind_latest = %s
+                       WHERE query_name = %s AND batch_id = %s""",
+                    (p.inputRowsPerSecond, p.processedRowsPerSecond, max_lag, p.name, p.batchId),
+                )
+        except Exception as exc:  # le flux ne doit pas s'arrêter pour une métrique
+            print(f"METRICS_LISTENER {exc}", flush=True)
 
 
 def make_batch_fn(name: str, table: str):
