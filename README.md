@@ -35,7 +35,7 @@ Réconciliation Lambda : le streaming et le batch écrivent dans les mêmes tabl
 ## Prérequis
 
 - **Docker Desktop** avec Compose v2 et **12 Go de RAM** pour WSL2 : `%USERPROFILE%\.wslconfig` → `[wsl2]` puis `memory=12GB`, ensuite `wsl --shutdown` et redémarrage de Docker Desktop.
-- **Fichier d'échange Windows** (Paramètres système avancés → Performances → Mémoire virtuelle) : taille fixe, **16 Go minimum / 24 Go maximum** sur ce poste (RAM 15,8 Go). Avec 12 Go, la VM WSL a planté deux fois au démarrage d'un job Spark (limite de mémoire promise atteinte) ; en gestion automatique, `pagefile.sys` a grossi jusqu'à 26,7 Go et rempli le disque. Détail dans [docs/mesures.md](docs/mesures.md).
+- **Fichier d'échange Windows** (Paramètres système avancés → Performances → Mémoire virtuelle) : taille fixe, **16 Go minimum / 24 Go maximum** sur ce poste (RAM 15,8 Go). Avec 12 Go, la VM WSL a planté deux fois au démarrage d'un job Spark (limite de mémoire promise atteinte) ; en gestion automatique, `pagefile.sys` a grossi jusqu'à 26,7 Go et rempli le disque.
 - **Disque** : avec les données complètes (environ 1 million d'avis), le disque virtuel de Docker (`docker_data.vhdx`) a atteint 41,8 Go sur ce poste, dont environ 30 Go d'images. Il ne rétrécit pas tout seul (`docker builder prune` libère de l'espace **dans** le disque virtuel, pas sur C:). Garder au moins quelques Go libres sur C: pendant les jobs Spark. L'empreinte avec le seul échantillon n'a pas été mesurée.
 - Fermer les logiciels gourmands en mémoire pendant les jobs Spark (sur ce poste : Oracle 19 et la distribution Ubuntu WSL).
 - **GNU make** (`winget install ezwinports.make`, puis redémarrer VS Code ou le terminal). Les commandes fonctionnent depuis Git Bash ou PowerShell.
@@ -66,9 +66,9 @@ make generate             # flux d'avis rejoués : PostgreSQL -> Kafka -> Bronze
 
 Données complètes : `scripts/download_data.sh` (ou `.ps1`) puis `make load-full` à la place de `make seed`.
 
-Cet enchaînement a été exécuté étape par étape sur les données complètes (phases 1 à 7, voir [docs/avancement.md](docs/avancement.md)). `make e2e` a aussi validé le trajet d'un nouvel avis CDC jusqu'à Gold sur un Lakehouse déjà initialisé. Cela ne valide pas encore l'installation complète ni l'exécution de tous les jobs sur une machine vierge.
+Cet enchaînement a été exécuté étape par étape sur les données complètes. `make e2e` a aussi validé le trajet d'un nouvel avis CDC jusqu'à Gold sur un Lakehouse déjà initialisé. Cela ne valide pas encore l'installation complète ni l'exécution de tous les jobs sur une machine vierge.
 
-Autres commandes : `make ps` (état), `make stats` (mémoire), `make down` (arrêt, données conservées), `make demo-reset` (vide Kafka, le Lakehouse et le catalogue), `make erase USER=<user_id>` (droit à l'effacement, voir la phase 7 dans `docs/avancement.md`).
+Autres commandes : `make ps` (état), `make stats` (mémoire), `make down` (arrêt, données conservées), `make demo-reset` (vide Kafka, le Lakehouse et le catalogue), `make erase USER=<user_id>` (droit à l'effacement).
 
 | Profil | Services | Commande |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Pendant l'entraînement (`make train`), arrêter `spark-streaming` et les profil
 | 7 | RGPD : droit à l'effacement (`make erase`), liste de blocage | Validée |
 | Suite | Superset, Grafana, DAG Airflow, rôles, catalogue, test e2e | Services et interfaces vérifiés ; DAGs importés mais encore en pause ; E2E validé sur une stack initialisée |
 
-Chiffres clés (détail dans [docs/mesures.md](docs/mesures.md)) : environ 940 000 avis en Silver et Gold ; champion v1 (régression logistique) F1 0,9233 sur le jeu de test ; Bronze visible 5,5 à 9,9 s après l'insertion dans PostgreSQL.
+Chiffres clés : environ 940 000 avis en Silver et Gold ; champion v1 (régression logistique) F1 0,9233 sur le jeu de test ; Bronze visible 5,5 à 9,9 s après l'insertion dans PostgreSQL. Détail ML dans [docs/resultats_ml.md](docs/resultats_ml.md).
 
 ## Répartition du travail
 
