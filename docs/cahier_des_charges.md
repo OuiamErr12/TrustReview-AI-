@@ -910,7 +910,7 @@ Si l'avis vedette n'est pas signalé par le modèle, l'équipe le montre tel que
 | Livrable | Contenu exigé | Critère d'acceptation | Responsable principal |
 | --- | --- | --- | --- |
 | 1 Dépôt Git | README, `docker-compose.yml`, scripts, échantillon et générateur, tests, DAG, tableaux de bord exportés | Sur une machine vierge, `git clone` puis `make up-all && make seed` puis exécution du DAG donnent un Gold non vide en moins de 30 min | M1 (structure), tous |
-| 2 Rapport technique | 15 à 20 pages, plan ci-dessous | Résultats réels uniquement, volumes mesurés, limites explicites | M3 (édition), tous |
+| 2 Rapport technique | 15 à 20 pages, plan ci-dessous | Résultats réels uniquement, volumes mesurés, limites explicites | M2 (édition), tous |
 | 3 Soutenance | 10 à 15 diapositives, plan ci-dessous | Tient en 15 min, chaque membre présente sa partie | M2 (édition), tous |
 | 4 Démonstration | Scénario du § 12 | Répétée deux fois sans incident ; vidéo de secours | Tous |
 | 5 Fiches de contribution | Une par membre | Contributions vérifiables dans l'historique Git | Chacun |
@@ -958,14 +958,14 @@ Objet, schéma d'architecture, prérequis (Docker, RAM, ports), téléchargement
 
 | Rubrique | Contenu |
 | --- | --- |
-| Identité et rôle | Nom, rôle dans le trinôme |
+| Identité et rôle | Nom, rôle dans le binôme |
 | Composants réalisés | Liste avec chemins dans le dépôt |
 | Preuves | Liens vers les *pull requests* et *commits* principaux |
 | Temps passé | Heures par semaine, déclarées |
 | Difficultés et solutions | 3 à 5 lignes |
 | Contributions aux parties des autres | Revues, aide à l'intégration |
 | Part estimée du travail total | Pourcentage validé par les deux autres membres |
-| Signatures | Les trois membres |
+| Signatures | Les deux membres |
 
 ## 14. Risques, tests, planning et validation
 
