@@ -12,7 +12,8 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
   -v hive_pw="$HIVE_DB_PASSWORD" \
   -v ops_pw="$OPS_DB_PASSWORD" \
   -v debezium_pw="$DEBEZIUM_DB_PASSWORD" \
-  -v moderator_pw="$MODERATOR_DB_PASSWORD" <<'SQL'
+  -v moderator_pw="$MODERATOR_DB_PASSWORD" \
+  -v grafana_pw="${GRAFANA_RO_PASSWORD:-change-me}" <<'SQL'
 -- Propriétaires des bases
 CREATE ROLE shop_app LOGIN PASSWORD :'shop_pw';
 CREATE ROLE airflow  LOGIN PASSWORD :'airflow_pw';
@@ -24,6 +25,7 @@ CREATE ROLE ops_app  LOGIN PASSWORD :'ops_pw';
 -- Rôles métier (§ 9.3) : les droits sur les tables sont donnés quand les tables existent (phases 2-3)
 CREATE ROLE debezium  LOGIN REPLICATION PASSWORD :'debezium_pw';
 CREATE ROLE moderator LOGIN PASSWORD :'moderator_pw';
+CREATE ROLE grafana_ro LOGIN PASSWORD :'grafana_pw';
 
 CREATE DATABASE shop      OWNER shop_app;
 CREATE DATABASE airflow   OWNER airflow;
@@ -35,7 +37,7 @@ CREATE DATABASE ops       OWNER ops_app;
 -- Personne d'autre que le propriétaire ne se connecte par défaut
 REVOKE CONNECT ON DATABASE shop, airflow, mlflow, superset, metastore, ops FROM PUBLIC;
 GRANT CONNECT ON DATABASE shop TO debezium, moderator;
-GRANT CONNECT ON DATABASE ops  TO superset;
+GRANT CONNECT ON DATABASE ops  TO superset, grafana_ro;
 SQL
 
 # PostgreSQL 15+ : le schéma public n'est plus modifiable par tous ; on le confie au propriétaire de chaque base.
