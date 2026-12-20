@@ -88,7 +88,7 @@ Pendant l'entraînement (`make train`), arrêter `spark-streaming` et les profil
 | --- | --- | --- |
 | Spark Master | http://localhost:8080 | — |
 | Spark Streaming (UI du job) | http://localhost:4040 | — |
-| MLflow | http://localhost:5000 | — |
+| MLflow | http://localhost:5000 (ou `MLFLOW_HOST_PORT`) | — |
 | Kafka Connect (API) | http://localhost:8083 | — |
 | Airflow | http://localhost:8082 | `AIRFLOW_ADMIN_*` dans `.env` |
 | Superset | http://localhost:8088 | `SUPERSET_ADMIN_*` dans `.env` |
