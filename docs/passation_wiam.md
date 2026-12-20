@@ -1,6 +1,6 @@
 # Passation – suite du projet TrustReview AI
 
-Document de reprise pour la partie orchestration, visualisation et gouvernance. État au 2026-12-14. Les chiffres cités sont détaillés, avec leur commande, dans [mesures.md](mesures.md) ; le déroulé des phases est dans [avancement.md](avancement.md).
+Document de reprise pour l'état du projet et les validations restantes. Les chiffres cités sont détaillés, avec leur commande, dans [mesures.md](mesures.md) ; le déroulé des phases est dans [avancement.md](avancement.md).
 
 ## 1. Ce qui est fait (phases 1 à 7)
 
@@ -17,17 +17,17 @@ Document de reprise pour la partie orchestration, visualisation et gouvernance. 
 | RGPD | Droit à l'effacement de bout en bout et liste de blocage `ops.erased_users` | `make erase`, `src/jobs/erase_user.py` |
 | Contrôles | Tests unitaires, test de fumée, contrôles de cohérence Gold, preuve d'effacement | `make test`, `tests/checks/` |
 
-## 2. Ce qui reste à faire
+## 2. État des compléments et limites restantes
 
-| Tâche | Ce qui existe déjà | Ce qui manque | Référence du cahier |
+| Bloc | État vérifié | Limite restante | Référence du cahier |
 | --- | --- | --- | --- |
-| **Superset** | Services `spark-thrift` et `superset` (profil bi), image avec PyHive ; dossier `superset/` vide | Connexion `hive://spark-thrift:10000/gold`, 8 graphiques, filtres, mention « signalé par le modèle, non confirmé », export dans `superset/` | § 8.1 |
-| **Grafana** | Services Prometheus, kafka-exporter, blackbox-exporter, Grafana (profil monitoring) ; `monitoring/prometheus.yml`, `monitoring/blackbox.yml` ; tables `ops.stream_metrics` et `ops.stream_heartbeat` alimentées | Source PostgreSQL `ops`, 8 panneaux, 4 alertes, export JSON dans `monitoring/`. Colonnes encore vides dans `ops.stream_metrics` : `input_rows_per_second`, `processed_rows_per_second`, `max_offsets_behind_latest` (il faut un `StreamingQueryListener`, § 8.2) | § 8.2 |
-| **DAG Airflow** | Service `airflow` (profil orchestration), image avec client Spark ; dossier `dags/` vide ; toutes les étapes existent comme cibles `make` / scripts `spark-submit` | `trustreview_batch` (§ 7.2), `trustreview_stream_watchdog` (sur `ops.stream_heartbeat`), éventuellement `trustreview_erasure` et `trustreview_retention` (§ 9.5) | § 7 |
-| **Rôles et accès** | Rôles PostgreSQL `debezium` et `moderator` créés en phase 1 | Rôles Superset, RBAC Airflow, rôles Grafana, vérification que Thrift n'expose que `gold` | § 9.3 |
-| **Catalogue** | Tables dans le Hive Metastore avec `COMMENT` ; dossiers `governance/` et `contracts/` vides | `TBLPROPERTIES` (couche, propriétaire, PII, rétention), `docs/data_dictionary.md` généré, contrats de schéma | § 9.1 |
-| **Test de bout en bout** | Cible `make e2e` (provisoire : affiche un message) ; contrôles réutilisables dans `tests/checks/` | Scénario complet sur l'échantillon, sur une machine vierge en suivant le README | § 14.2, § 14.4 |
-| **`docs/resultats_ml.md`** | Résultats réels dans MLflow et dans `mesures.md` (section phase 6) | Rédaction : comparaison des 3 modèles, choix du champion, limites | § 5, § 13.2 |
+| **Superset** | Initialisation et export avec 8 graphiques exécutés ; interface répond | Revue visuelle/acceptation fonctionnelle complète non consignée | § 8.1 |
+| **Grafana** | API accessible, 2 dashboards présents ; rôles vérifiés | Essai prolongé des alertes non réalisé | § 8.2, § 9.3 |
+| **DAG Airflow** | `trustreview_pipeline` et `trustreview_erasure` importés | DAGs laissés en pause ; aucune exécution complète des tâches n'a été validée | § 7 |
+| **Rôles et catalogue** | `make roles`, `make check-roles`, `make metadata` et `make superset-init` réussis | Pas de limite fonctionnelle connue dans les contrôles exécutés | § 9.1, § 9.3 |
+| **Test CDC → Gold** | `make e2e` a vérifié un nouvel avis, modèle v1, Gold et l'avancement de `ops.stream_metrics` | Test effectué sur un Lakehouse initialisé, pas sur une installation vierge complète | § 14.2, § 14.4 |
+| **Installation vierge** | Procédure décrite ci-dessous | Le runbook entier n'a pas été rejoué en une seule fois sur une machine vierge | § 14.4 |
+| **Jobs batch lourds** | Tests unitaires et fumée réussis ; modèle champion v1 déjà disponible | Entraînement complet non relancé pendant cette validation ; à faire avec les profils concurrents arrêtés | § 5 |
 
 Les tâches Airflow peuvent appeler les cibles existantes : `bronze_files.py`, `silver_batch.py`, `gx_validate.py`, `gold_build.py`, `train.py`, `batch_score.py`, `erase_user.py` (toutes sous `/opt/trustreview/` dans les conteneurs Spark). Code de retour non nul = échec (`gx_validate.py` échoue si une attente critique échoue).
 
@@ -51,7 +51,7 @@ docker compose --profile core --profile monitoring up -d  # Grafana
 docker compose --profile core --profile orchestration up -d  # Airflow
 ```
 
-Ces commandes ont été exécutées une par une pendant les phases 1 à 7 (sur les données complètes), mais pas encore d'un bloc sur une machine vierge : c'est précisément le test de bout en bout.
+Ces commandes ont été validées par étapes et le trajet CDC → Gold a été testé sur une stack déjà initialisée. Le runbook complet reste à exécuter d'un bloc sur une machine vierge.
 
 ## 4. Pièges connus
 
