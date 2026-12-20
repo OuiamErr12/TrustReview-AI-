@@ -53,53 +53,77 @@ def make_downstream(spark):
         return state["thr"]
 
     def reviews(bronze, batch_id):
-        products = spark.table("silver.products")
-        # Mêmes fonctions que silver_batch.py ; l'annotation (UDF pandas) est calculée une seule fois par micro-lot
-        # Liste de blocage relue à chaque micro-lot : un effacement s'applique sans redémarrer le streaming
-        annotated = annotate_reviews(standardise_shop_cdc(bronze), products, erased_pseudo_ids()).localCheckpoint(eager=True)
-        valid, quarantine = split_reviews(annotated)
-        valid, quarantine = valid.localCheckpoint(eager=True), quarantine.localCheckpoint(eager=True)
-        n_valid, n_quar = valid.count(), quarantine.count()
-        if n_valid:
-            merge_upsert(spark, "silver.reviews", valid, ["review_id"])
-        if n_quar:
-            merge_upsert(spark, "silver.quarantine", quarantine, ["quarantine_id"])
-        if n_valid == 0:
-            return {"n_predictions": 0, "n_suspect": 0, "n_quarantined": n_quar}
+        cached = []
+        try:
+            products = spark.table("silver.products")
+            # Mêmes fonctions que silver_batch.py ; l'annotation (UDF pandas) est calculée une seule fois par micro-lot.
+            # La liste de blocage est relue à chaque lot pour appliquer les effacements sans redémarrer le flux.
+            annotated = annotate_reviews(
+                standardise_shop_cdc(bronze), products, erased_pseudo_ids()
+            ).localCheckpoint(eager=True)
+            cached.append(annotated)
+            valid, quarantine = split_reviews(annotated)
+            valid = valid.localCheckpoint(eager=True)
+            cached.append(valid)
+            quarantine = quarantine.localCheckpoint(eager=True)
+            cached.append(quarantine)
+            n_valid, n_quar = valid.count(), quarantine.count()
+            if n_valid:
+                merge_upsert(spark, "silver.reviews", valid, ["review_id"])
+            if n_quar:
+                merge_upsert(spark, "silver.quarantine", quarantine, ["quarantine_id"])
+            if n_valid == 0:
+                return {"n_predictions": 0, "n_suspect": 0, "n_quarantined": n_quar}
 
-        thr = thresholds()
-        if thr:
-            keys = valid.select("product_id", "user_pseudo_id").distinct()
-            ctx = (spark.table("silver.reviews").where(F.col("review_ts") >= F.expr("current_timestamp() - INTERVAL 1 DAY"))
-                   .join(keys.select("product_id").distinct(), "product_id", "left_semi"))
-            flags = apply_rules_incremental(valid, ctx, thr)
-        else:
-            flags = valid.select("review_id", *[F.lit(None).cast("boolean").alias(c)
-                                                for c in ("flag_burst", "flag_user_rate", "flag_rating_dev")])
+            thr = thresholds()
+            if thr:
+                keys = valid.select("product_id", "user_pseudo_id").distinct()
+                ctx = (spark.table("silver.reviews")
+                       .where(F.col("review_ts") >= F.expr("current_timestamp() - INTERVAL 1 DAY"))
+                       .join(keys.select("product_id").distinct(), "product_id", "left_semi"))
+                flags = apply_rules_incremental(valid, ctx, thr)
+            else:
+                flags = valid.select("review_id", *[F.lit(None).cast("boolean").alias(c)
+                                                    for c in ("flag_burst", "flag_user_rate", "flag_rating_dev")])
 
-        model = holder.get()
-        preds = (score(valid.select("review_id", "text_clean", "rating", "category"), model)
-                 .select("review_id", "p_suspect", "is_suspect_ml", F.lit(float(model.threshold)).alias("threshold"),
-                         "model_version", F.lit("stream").alias("scored_by"), F.current_timestamp().alias("scored_at"))
-                 .persist())
-        merge_predictions(spark, preds)
-        mod = latest_moderation(spark.table("silver.moderation_decisions").join(valid.select("review_id"), "review_id", "left_semi"))
-        fact = build_fact(valid, flags, spark.table("gold.review_predictions").join(valid.select("review_id"), "review_id", "left_semi"), mod)
-        merge_upsert(spark, "gold.fact_review", fact, ["review_id"])
-        written_at = time.time()
+            model = holder.get()
+            preds = (score(valid.select("review_id", "text_clean", "rating", "category"), model)
+                     .select("review_id", "p_suspect", "is_suspect_ml",
+                             F.lit(float(model.threshold)).alias("threshold"),
+                             "model_version", F.lit("stream").alias("scored_by"),
+                             F.current_timestamp().alias("scored_at"))
+                     .persist())
+            cached.append(preds)
+            merge_predictions(spark, preds)
+            mod = latest_moderation(
+                spark.table("silver.moderation_decisions")
+                .join(valid.select("review_id"), "review_id", "left_semi")
+            )
+            fact = build_fact(
+                valid, flags,
+                spark.table("gold.review_predictions")
+                .join(valid.select("review_id"), "review_id", "left_semi"),
+                mod,
+            )
+            merge_upsert(spark, "gold.fact_review", fact, ["review_id"])
+            written_at = time.time()
 
-        suspects = (fact.where("is_suspect").join(valid.select("review_id", "shop_review_id"), "review_id")
-                    .select("review_id", "shop_review_id", F.col("product_key"), "p_suspect", reasons_col().alias("reasons"),
-                            "model_version").collect())
-        publish_queue([tuple(r) for r in suspects])
+            suspects = (fact.where("is_suspect")
+                        .join(valid.select("review_id", "shop_review_id"), "review_id")
+                        .select("review_id", "shop_review_id", F.col("product_key"), "p_suspect",
+                                reasons_col().alias("reasons"), "model_version").collect())
+            publish_queue([tuple(r) for r in suspects])
 
-        # Latence de bout en bout : écriture Gold - horodatage Kafka de l'événement
-        kts = [r[0] for r in bronze.select(F.col("_kafka_timestamp").cast("double")).collect() if r[0]]
-        lat = sorted(int((written_at - t) * 1000) for t in kts)
-        p = lambda q: lat[min(len(lat) - 1, int(q * len(lat)))] if lat else None  # noqa: E731
-        n_susp = preds.where("is_suspect_ml").count()
-        preds.unpersist()
-        return {"n_predictions": n_valid, "n_suspect": n_susp, "p50": p(0.5), "p95": p(0.95)}
+            # Latence de bout en bout : écriture Gold - horodatage Kafka de l'événement.
+            kts = [r[0] for r in bronze.select(F.col("_kafka_timestamp").cast("double")).collect() if r[0]]
+            lat = sorted(int((written_at - t) * 1000) for t in kts)
+            percentile = lambda q: lat[min(len(lat) - 1, int(q * len(lat)))] if lat else None
+            n_susp = preds.where("is_suspect_ml").count()
+            return {"n_predictions": n_valid, "n_suspect": n_susp,
+                    "p50": percentile(0.5), "p95": percentile(0.95)}
+        finally:
+            for frame in reversed(cached):
+                frame.unpersist()
 
     def products(bronze, batch_id):
         upd = products_from_cdc(bronze, spark.table("silver.products"))
