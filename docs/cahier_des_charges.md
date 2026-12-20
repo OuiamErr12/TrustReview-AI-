@@ -16,7 +16,7 @@ Dec 11, 2026 ·
 | Machine Learning | Classification binaire sur le texte (TF-IDF, n-grammes) et des variables de style et de note. Modèles comparés : régression logistique, Random Forest, Naive Bayes. Métriques : Accuracy, Precision, Recall, F1, AUC-ROC, AUC-PR, matrice de confusion. Aucun résultat n'est annoncé avant expérimentation. |
 | Décisionnel | Cube Spark SQL (temps, produit, catégorie, note, statut). Tableau de bord Superset pour les équipes métier et la modération. Supervision Grafana pour l'équipe technique. |
 | Gouvernance | Catalogue Hive Metastore, dictionnaire de données, traçabilité par Delta `HISTORY` et identifiants d'exécution Airflow. Pseudonymisation HMAC des identifiants utilisateurs, masquage des données personnelles présentes dans les textes, durées de conservation, procédure d'effacement. |
-| Équipe | Membre 1 : ingestion, Lakehouse, qualité. Membre 2 : analytics et ML. Membre 3 : orchestration, visualisation, gouvernance. |
+| Équipe | Membre 1 : ingestion, Lakehouse, qualité, analytics, ML et RGPD. Membre 2 : orchestration, visualisation, supervision, catalogue et rôles. |
 | Livrables | Dépôt Git, rapport de 15 à 20 pages, soutenance de 10 à 15 diapositives, démonstration en direct, fiches de contribution. |
 
 **Limites assumées.** Le seul jeu étiqueté qualifie des textes générés par un modèle de langue (GPT-2), pas les avis rémunérés écrits par des humains. Les signaux comportementaux (rafales d'avis, comptes récents) sont donc calculés en règles explicites et non appris. Le taux d'avis suspects mesuré sur Amazon 2023 est un taux de signalement du modèle, pas un taux de fraude réel.
@@ -643,7 +643,7 @@ ALTER TABLE silver.reviews ALTER COLUMN user_pseudo_id
 ```
 
 - **Dictionnaire de données** `docs/data_dictionary.md`, régénéré par Airflow depuis `DESCRIBE TABLE EXTENDED` : couche, colonnes, types, description, donnée personnelle oui ou non, propriétaire.
-- **Contrats de schéma** (`contracts/*.yaml`) pour les tables Silver et Gold, partagés par les trois membres.
+- **Contrats de schéma** (`contracts/*.yaml`) pour les tables Silver et Gold, partagés par les deux membres.
 
 ### 9.2 Traçabilité
 
